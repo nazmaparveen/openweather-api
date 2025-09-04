@@ -1,0 +1,40 @@
+generator client {
+   provider = "prisma-client-js"
+ }
+
+ datasource db {
+   provider = "mysql"
+   url      = env("DATABASE_URL")
+ }
+
+model WeatherSearch {
+  id         Int               @id @default(autoincrement())
+  query      String
+  units      String            @default("metric")
+  createdAt  DateTime          @default(now())
+  snapshots  WeatherSnapshot[]
+
+  @@index([query, createdAt])
+}
+
+model WeatherSnapshot {
+  id            Int           @id @default(autoincrement())
+  searchId      Int
+  city          String
+  country       String?
+  lat           Float?
+  lon           Float?
+  temp          Float?
+  feelsLike     Float?
+  humidity      Int?
+  weather       String?
+  description   String?
+  windSpeed     Float?
+  raw           Json
+  createdAt     DateTime      @default(now())
+
+  search        WeatherSearch @relation(fields: [searchId], references: [id], onDelete: Cascade)
+
+  @@index([searchId, createdAt])
+  @@index([city, createdAt])
+}
